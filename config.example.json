@@ -1,0 +1,383 @@
+{
+  "pathHome": "D:\\PixivArchive",
+  "pixivcookie": "",
+  "web_password": "piext",
+  "web": {
+    "lan_enabled": false
+  },
+  "proxy": {
+    "enabled": false,
+    "url": "http://127.0.0.1:7890",
+    "modules": {
+      "pixiv": true,
+      "saucenao": true,
+      "booru": true
+    }
+  },
+  "quality": {
+    "min_bookmark": 200,
+    "min_book_per_hour": 50,
+    "min_book_rate": 0.2,
+    "general_target": 1.0,
+    "ai_target": 0.5,
+    "r18_target": 1.5,
+    "min_age_hours": 1.0,
+    "tag_shelf_life": 86400,
+    "user_shelf_life": 43200,
+    "user_max_scan": 10,
+    "max_scan": 200,
+    "tag_scan_interval": 21600,
+    "user_scan_interval": 21600,
+    "scan_interval": 21600,
+    "exclude_ai": true,
+    "exclude_ai_user": false,
+    "img_size": "regular"
+  },
+  "sender": {
+    "enabled": false,
+    "ws_url": "ws://127.0.0.1:3001/api",
+    "event_url": "ws://127.0.0.1:3001/event",
+    "token": "",
+    "interval": 60,
+    "revoke": 0,
+    "allow_r18": false,
+    "allow_ai": false,
+    "send_images": true,
+    "max_images": 5,
+    "per_msg_limit": 10,
+    "split_text_image": true,
+    "r18_blur": true,
+    "r18_blur_resize": true,
+    "r18_blur_sigma": 5,
+    "r18_blur_width": 1200,
+    "r18_send_image": true,
+    "paused": false,
+    "batch_limit": 5,
+    "send_gap": 6,
+    "gif_send_max_mb": 10,
+    "image_retry": "none",
+    "overrides": {}
+  },
+  "cache": {
+    "enabled": true,
+    "max_size_mb": 1024,
+    "clear_cron": "0 4 * * *",
+    "keep_hours": 24
+  },
+  "admin": {
+    "super_admins": []
+  },
+  "setu": {
+    "enabled": true,
+    "schema_version": 2,
+    "allow_r18": false,
+    "allow_ai": false,
+    "sample_size": 18,
+    "max_images": 3,
+    "per_msg_limit": 10,
+    "fallback": true,
+    "no_hit_action": "fallback",
+    "retry_rounds": 2,
+    "min_bookmark": 0,
+    "min_book_rate": 0.0,
+    "min_book_per_hour": 0,
+    "shelf_life_days": 0,
+    "min_age_hours": 0.0,
+    "random_tags": [],
+    "random_mode": "subscribe",
+    "split_text_image": true,
+    "r18_blur": true,
+    "img_size": "regular",
+    "overrides": {}
+  },
+  "templates": {
+    "setu_hint": "正在找图（{Mode}）…",
+    "setu_hint_query": "正在找「{Query}」…",
+    "setu_result": "[{Source}]来一张：\n{UserName}({UserId})的{IllustTitle}\npixiv {PixivId}",
+    "booru_result": "",
+    "setu_not_found": "没找到达标的图（{Query}），换个标签或等会儿再试",
+    "setu_fallback_note": "（没挑到达标的图，给你一张新的）",
+    "setu_r18_blocked": "作品 {PixivId} 是 R18，这边没开 R18 权限",
+    "setu_ai_blocked": "作品 {PixivId} 是 AI 作品，这边没开 AI 权限",
+    "sauce_header": "以图搜图：找到 {Count} 个",
+    "sauce_item": "作者：{Creator}\n来源：{Source}\n作品：{Title}\n角色：{Characters}\n素材：{Material}\n相似度：{Similarity}% · {IndexName}",
+    "sauce_none": "没搜到相似度 ≥ {MinSimilarity}% 的结果（最高 {Best}%）",
+    "push_tag": "[{Tag}]出现了新作品：\n{UserName}({UserId})的{IllustTitle}\npixiv {PixivId}",
+    "push_user": "{UserName}（{UserId}）发布了新作品：\n{IllustTitle}\npixiv {PixivId}",
+    "setu_hint_enabled": true,
+    "tags_limit": 5,
+    "toggle": {
+      "setu_hint": true,
+      "setu_hint_query": true,
+      "setu_result": true,
+      "booru_result": true,
+      "setu_not_found": true,
+      "setu_fallback_note": true,
+      "setu_r18_blocked": true,
+      "setu_ai_blocked": true,
+      "sauce_header": true,
+      "sauce_item": true,
+      "sauce_none": true,
+      "push_tag": true,
+      "push_user": true
+    }
+  },
+  "commands": {
+    "prefixes": [
+      "#",
+      "＃"
+    ],
+    "items": {
+      "setu": {
+        "keywords": [
+          "图",
+          "涩图"
+        ],
+        "scope": "admin",
+        "enabled": true
+      },
+      "booru": {
+        "keywords": [
+          "booru",
+          "搜站",
+          "dan",
+          "danbooru",
+          "dans",
+          "danboorus",
+          "ds",
+          "danr",
+          "danboorur",
+          "yande",
+          "yande.re",
+          "yandes",
+          "yande.safe",
+          "yandesafe",
+          "ys",
+          "yander",
+          "boorutags",
+          "重载词库"
+        ],
+        "scope": "all",
+        "enabled": true
+      },
+      "sauce": {
+        "keywords": [
+          "搜图",
+          "以图搜图"
+        ],
+        "scope": "all",
+        "enabled": true
+      },
+      "help": {
+        "keywords": [
+          "帮助",
+          "菜单"
+        ],
+        "scope": "all",
+        "enabled": true
+      },
+      "subscribe_user": {
+        "keywords": [
+          "订阅画师"
+        ],
+        "scope": "admin",
+        "enabled": true
+      },
+      "sync_following": {
+        "keywords": [
+          "同步画师"
+        ],
+        "scope": "admin",
+        "enabled": true
+      },
+      "subscribe_tag": {
+        "keywords": [
+          "订阅标签"
+        ],
+        "scope": "admin",
+        "enabled": true
+      },
+      "list_subs": {
+        "keywords": [
+          "订阅列表",
+          "已订列表"
+        ],
+        "scope": "admin",
+        "enabled": true
+      },
+      "remove_sub": {
+        "keywords": [
+          "移除订阅",
+          "取消订阅"
+        ],
+        "scope": "admin",
+        "enabled": true
+      },
+      "ban_tag": {
+        "keywords": [
+          "禁止标签",
+          "屏蔽标签"
+        ],
+        "scope": "admin",
+        "enabled": true
+      },
+      "unban_tag": {
+        "keywords": [
+          "解禁标签",
+          "解锁标签"
+        ],
+        "scope": "admin",
+        "enabled": true
+      },
+      "bind_tag": {
+        "keywords": [
+          "绑定标签",
+          "标签糖"
+        ],
+        "scope": "admin",
+        "enabled": true
+      },
+      "unbind_tag": {
+        "keywords": [
+          "解绑标签"
+        ],
+        "scope": "admin",
+        "enabled": true
+      },
+      "pixivcookie": {
+        "keywords": [
+          "pck"
+        ],
+        "scope": "admin",
+        "enabled": true
+      },
+      "saucenaocookie": {
+        "keywords": [
+          "sck",
+          "sak"
+        ],
+        "scope": "admin",
+        "enabled": true
+      }
+    },
+    "booru": {
+      "enabled": true,
+      "aliases": [
+        "booru",
+        "搜站",
+        "dan",
+        "danbooru",
+        "dans",
+        "danboorus",
+        "ds",
+        "danr",
+        "danboorur",
+        "yande",
+        "yande.re",
+        "yandes",
+        "yande.safe",
+        "yandesafe",
+        "ys",
+        "yander",
+        "boorutags",
+        "重载词库"
+      ],
+      "cooldown_sec": 10,
+      "daily_limit": 0,
+      "allow_r18": false,
+      "r18_blur": true,
+      "r18_send_image": true,
+      "default_site": "danbooru",
+      "overrides": {}
+    }
+  },
+  "download": {
+    "preview": false
+  },
+  "saucenao": {
+    "enabled": false,
+    "min_similarity": 70,
+    "numres": 6,
+    "db": 999,
+    "timeout": 20,
+    "api_key": "",
+    "pixiv_first": true,
+    "recovery_daily_limit": 50
+  },
+  "triggers": {
+    "pixiv_auto": {
+      "enabled": false,
+      "groups": []
+    }
+  },
+  "ratelimit": {
+    "enabled": true,
+    "scope": "global",
+    "private_unlimited": true,
+    "unlimited_groups": [],
+    "setu": {
+      "cooldown_seconds": 30,
+      "daily_limit": 20
+    },
+    "sauce": {
+      "cooldown_seconds": 30,
+      "daily_limit": 20
+    }
+  },
+  "perms": {
+    "private_enabled": true
+  },
+  "booru": {
+    "enabled": true,
+    "q_as_r18": true,
+    "path_home": "",
+    "random_score": 50,
+    "recovery_order": [
+      "danbooru",
+      "yandere",
+      "konachan",
+      "gelbooru",
+      "rule34",
+      "safebooru"
+    ],
+    "tag_csv_paths": {},
+    "sites": {
+      "danbooru": {
+        "enabled": true,
+        "base_url": "https://danbooru.donmai.us",
+        "rate_limit": 1.5,
+        "login": "",
+        "api_key": ""
+      },
+      "yandere": {
+        "enabled": false,
+        "base_url": "https://yande.re",
+        "rate_limit": 1.0
+      },
+      "konachan": {
+        "enabled": false,
+        "base_url": "https://konachan.com",
+        "rate_limit": 1.0
+      },
+      "gelbooru": {
+        "enabled": false,
+        "base_url": "https://gelbooru.com",
+        "rate_limit": 1.5,
+        "user_id": "",
+        "api_key": ""
+      },
+      "rule34": {
+        "enabled": false,
+        "base_url": "https://api.rule34.xxx",
+        "rate_limit": 1.5,
+        "user_id": "",
+        "api_key": ""
+      },
+      "safebooru": {
+        "enabled": false,
+        "base_url": "https://safebooru.org",
+        "rate_limit": 1.5
+      }
+    }
+  }
+}

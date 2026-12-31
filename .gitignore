@@ -1,0 +1,43 @@
+# Live configs & backups
+config.json
+config.json.tmp
+config.json.bak-*
+
+# Runtime SQLite databases & backups
+*.db
+*.db-shm
+*.db-wal
+*.db.bak-*
+
+# Runtime logs & caches
+*.log
+Cache/
+tmp/
+
+# Local backups & tooling trash
+_backup/
+.mcp-trash/
+
+# Python environments, caches & build artifacts
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+build/
+dist/
+*.egg-info/
+
+# External binaries & large tag dictionaries (keep data/ directory itself)
+tools/
+data/*.csv
+
+# Internal dev, design, review & migration docs
+docs/
+todo/
+
+# OS & IDE files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
