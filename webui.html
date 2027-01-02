@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>PiExt · Pixiv 订阅推送</title>
 <style>
   :root {
@@ -23,7 +23,7 @@
     --side: 216px;
   }
   * { box-sizing: border-box; }
-  html, body { height: 100%; }
+  html, body { height: 100%; overflow-x: clip; }
   body {
     margin: 0;
     font-family: -apple-system, "Segoe UI", "Microsoft YaHei", "PiExtEmoji", sans-serif;
@@ -32,6 +32,7 @@
     background: var(--bg);
     -webkit-font-smoothing: antialiased;
   }
+  body.nav-open { overflow: hidden; }
   code { font-family: Consolas, "Cascadia Mono", monospace; font-size: 12.5px;
          background: #f1f3f6; padding: 1px 5px; border-radius: 4px; }
 
@@ -44,7 +45,7 @@
   }
   #login .card {
     background: var(--panel); padding: 36px 34px; border-radius: 16px;
-    box-shadow: 0 10px 44px rgba(0,0,0,.09); width: 340px;
+    box-shadow: 0 10px 44px rgba(0,0,0,.09); width: min(340px, calc(100vw - 32px));
   }
   #login h1 { font-size: 18px; margin: 0 0 6px; }
   #login p { color: var(--muted); margin: 0 0 22px; font-size: 13px; }
@@ -60,7 +61,8 @@
   aside {
     position: fixed; top: 0; left: 0; bottom: 0; width: var(--side);
     background: var(--panel); border-right: 1px solid var(--line);
-    padding: 20px 0 16px; overflow-y: auto; display: flex; flex-direction: column;
+    padding: calc(20px + env(safe-area-inset-top)) 0 calc(16px + env(safe-area-inset-bottom));
+    overflow-y: auto; display: flex; flex-direction: column;
   }
   aside .brand {
     padding: 0 22px 18px; font-weight: 600; font-size: 16px;
@@ -109,6 +111,7 @@
   .panel h3 {
     font-size: 14px; margin: 0 0 16px; font-weight: 600;
     display: flex; align-items: center; gap: 8px;
+    flex-wrap: wrap; min-width: 0;
   }
   .panel h3 .hint { font-weight: 400; color: var(--muted); font-size: 12px; }
   .panel h3 .sp { margin-left: auto; display: flex; gap: 8px; align-items: center; }
@@ -139,6 +142,7 @@
   }
   .field .unit { color: var(--muted); font-size: 12px; margin-left: 8px; white-space: nowrap; flex-shrink: 0; }
   .row-input { display: flex; align-items: center; gap: 8px; }
+  .numpair { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
   .desc { color: var(--muted); font-size: 12px; margin-top: 5px; line-height: 1.7; }
 
   /* 开关 */
@@ -172,13 +176,14 @@
   button.danger:hover { background: #fdf0ef; }
   button.sm { padding: 4px 11px; font-size: 12.5px; }
   button:disabled { opacity: .5; cursor: not-allowed; }
-  .actions { display: flex; gap: 10px; margin-top: 20px; }
+  .actions { display: flex; gap: 10px; margin-top: 20px; flex-wrap: wrap; min-width: 0; }
 
   /* ---------- 表格 ---------- */
   table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
   /* 列多了挤不下时横向滚，别把页面撑破 */
   .tablewrap { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
   .tablewrap table { min-width: 640px; }
+  .tablewrap.narrow table { min-width: 0; }
   /* 操作列的按钮排成一行，别在窄屏里换行 */
   td .sm { margin-right: 2px; }
 
@@ -231,6 +236,8 @@
 
   /* ---------- 统计块 ---------- */
   .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 14px; }
+  .stats.stats-4 { grid-template-columns: repeat(4, 1fr); }
+  .stats.stats-3 { grid-template-columns: repeat(3, 1fr); }
   .stat { background: #fafbfc; border: 1px solid var(--line-soft); border-radius: 10px; padding: 15px 17px; }
   .stat .k { color: var(--muted); font-size: 12px; margin-bottom: 7px; }
   .stat .v { font-size: 24px; font-weight: 600; letter-spacing: -.5px; }
@@ -250,9 +257,10 @@
 
   /* ---------- 提示条 ---------- */
   #toast {
-    position: fixed; bottom: 26px; left: 50%; transform: translateX(-50%) translateY(20px);
+    position: fixed; bottom: calc(26px + env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%) translateY(20px);
     background: #2b3038; color: #fff; padding: 10px 20px; border-radius: 8px;
     font-size: 13.5px; opacity: 0; pointer-events: none; transition: .22s; z-index: 300;
+    max-width: calc(100vw - 24px);
   }
   #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
   #toast.bad { background: #a8392f; }
@@ -270,7 +278,7 @@
   .savebar {
     position: sticky; bottom: 0; z-index: 12;
     display: flex; align-items: center; gap: 12px;
-    padding: 14px 2px; margin-top: 8px;
+    padding: 14px 2px calc(14px + env(safe-area-inset-bottom)); margin-top: 8px;
     background: linear-gradient(to bottom, rgba(245,246,248,.4), var(--bg) 40%);
   }
   .warn {
@@ -361,7 +369,7 @@
   }
   .thead:hover { background: #fafbfc; }
   .tcard .tbody { border-top: 1px solid var(--line); }
-  .thead-left { display: flex; align-items: center; gap: 10px; }
+  .thead-left { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; min-width: 0; }
   .thead-right { display: flex; align-items: center; gap: 8px; }
   .caret {
     display: inline-block; font-size: 10px; color: var(--muted);
@@ -466,7 +474,8 @@
   /* ---------- 选目录弹窗 ---------- */
   #pickdir {
     position: fixed; inset: 0; background: rgba(16,18,22,.42); z-index: 350;
-    display: none; align-items: center; justify-content: center; padding: 24px;
+    display: none; align-items: center; justify-content: center;
+    padding: calc(24px + env(safe-area-inset-top)) 24px calc(24px + env(safe-area-inset-bottom));
   }
   #pickdir.show { display: flex; }
   .picker {
@@ -548,7 +557,7 @@
   .tplrow:last-child { border-bottom: none; padding-bottom: 2px; }
   .tplhead {
     display: flex; align-items: center; justify-content: space-between;
-    gap: 12px; margin-bottom: 8px;
+    gap: 12px; margin-bottom: 8px; flex-wrap: wrap; min-width: 0;
   }
   .tplwrap { position: relative; }
   .tplbox {
@@ -584,7 +593,7 @@
 
   /* ---------- 顶栏开关（只在窄屏出现） ---------- */
   #menubtn {
-    display: none; position: fixed; top: 12px; left: 12px; z-index: 60;
+    display: none; position: fixed; top: calc(12px + env(safe-area-inset-top)); left: 12px; z-index: 60;
     width: 38px; height: 38px; padding: 0; border-radius: 9px;
     background: #fff; box-shadow: 0 2px 10px rgba(0,0,0,.12); font-size: 17px;
   }
@@ -595,17 +604,31 @@
 
   /* ---------- 窄屏：侧栏收成抽屉 ---------- */
   @media (max-width: 900px) {
-    #menubtn { display: block; }
+    #menubtn {
+      display: block;
+      top: calc(10px + env(safe-area-inset-top)); left: 12px;
+      width: 42px; height: 42px;
+    }
     aside {
       transform: translateX(-100%); transition: transform .22s ease;
       z-index: 50; box-shadow: 0 0 40px rgba(0,0,0,.16);
     }
     aside.open { transform: translateX(0); }
-    main { margin-left: 0; padding-top: 52px; }
-    .phead { top: 0; padding-top: 14px; }
+    main { margin-left: 0; padding-top: env(safe-area-inset-top); }
+    .phead {
+      top: 0;
+      padding-left: 62px;
+      padding-top: calc(10px + env(safe-area-inset-top));
+      padding-bottom: 10px;
+      min-height: 58px;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
     .field { grid-template-columns: minmax(0, 1fr); gap: 6px; }
     .field > label { color: var(--muted); font-size: 12.5px; }
     .stats { grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); }
+    .stats.stats-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .pgnums { order: 3; width: 100%; flex-wrap: wrap; }
     .pginfo { margin-left: 0; width: 100%; order: 4; }
     .inline-form input { min-width: 120px; }
@@ -685,7 +708,8 @@
   }
   .bs-modal-mask {
     position: fixed; inset: 0; background: rgba(15, 23, 42, .56); z-index: 220;
-    display: flex; align-items: center; justify-content: center; padding: 18px;
+    display: flex; align-items: center; justify-content: center;
+    padding: calc(18px + env(safe-area-inset-top)) 18px calc(18px + env(safe-area-inset-bottom));
   }
   .bs-modal {
     background: #fff; border-radius: 14px; max-width: 980px; width: 100%;
@@ -713,6 +737,55 @@
   .bs-tag-chip.cat-character { border-color: #86efac; background: #f0fdf4; color: #15803d; }
   .bs-tag-chip.cat-copyright { border-color: #d8b4fe; background: #faf5ff; color: #7e22ce; }
   .bs-tag-chip.cat-meta { border-color: #cbd5e1; background: #f1f5f9; color: #475569; }
+
+  /* ---------- 手机竖屏 & 触屏优化 ---------- */
+  @media (max-width: 640px) {
+    #login .card { padding: 28px 22px; }
+    .phead p {
+      font-size: 12px;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .stats.stats-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .inline-form { flex-wrap: wrap; }
+    .inline-form input, .inline-form select, .field input, .field select, .field textarea {
+      max-width: 100%; min-width: 0;
+    }
+    code { max-width: 100%; overflow-wrap: anywhere; word-break: break-word; }
+    #pickdir {
+      padding: calc(10px + env(safe-area-inset-top)) 10px calc(10px + env(safe-area-inset-bottom));
+    }
+    .picker .pbody { flex-direction: column; }
+    .pside {
+      width: 100%; max-height: 92px; border-right: 0;
+      border-bottom: 1px solid var(--line);
+      display: flex; flex-wrap: nowrap; overflow-x: auto; gap: 6px; padding: 8px;
+      align-items: center;
+    }
+    .pside .sect, .pside .sitem { flex-shrink: 0; white-space: nowrap; }
+    .picker .pf .curpath { min-width: 0; }
+    .addrbar { flex-wrap: wrap; }
+    .bs-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .bs-modal-mask {
+      padding: calc(10px + env(safe-area-inset-top)) 10px calc(10px + env(safe-area-inset-bottom));
+    }
+    .bs-modal { max-height: calc(100dvh - 20px); overflow-y: auto; }
+    .bs-modal-img { max-height: 45vh; min-height: 180px; }
+    .bs-modal-side { max-height: none; overflow-y: visible; }
+    input:not([type="checkbox"]):not([type="radio"]), select, textarea { font-size: 16px !important; }
+  }
+  @media (max-width: 560px) {
+    .trigroup, .trigroup:last-child { width: 100%; grid-template-columns: 64px minmax(0, 1fr); }
+  }
+  @media (max-width: 640px), (pointer: coarse) {
+    button, .seg button, .pgnums button, nav a { min-height: 40px; }
+    .wd { min-width: 38px; min-height: 38px; }
+  }
+  @media (hover: none), (pointer: coarse) {
+    .colres { display: none; }
+  }
 </style>
 <link rel="stylesheet" href="/static/fonts/emoji.css">
 <link rel="stylesheet" href="/static/offline.css">
@@ -1203,6 +1276,13 @@ document.addEventListener("keydown", e => {
     if (document.getElementById("pickdir").classList.contains("show")) closePickDir();
   }
 });
+document.addEventListener("click", e => {
+  const el = e.target && e.target.closest && e.target.closest(".q[title]");
+  if (!el) return;
+  e.preventDefault();
+  e.stopPropagation();
+  toast(el.getAttribute("title"));
+});
 
 /* ============================================================
    渲染：按 schema 生成表单
@@ -1403,7 +1483,7 @@ function renderCache() {
   return `
     <div class="panel">
       <h3>当前占用</h3>
-      <div class="stats" style="grid-template-columns:repeat(3,1fr)">
+      <div class="stats stats-3">
         <div class="stat"><div class="k">缓存目录</div>
           <div class="v" style="font-size:15px">${c.size_mb}<small>MB</small></div></div>
         <div class="stat"><div class="k">自动清理</div>
@@ -1458,7 +1538,7 @@ function renderCache() {
           </div>
 
           <div class="cbl" id="cb_raw" style="display:${show("custom")}">
-            <input type="text" id="cache_cron" value="${esc(b.raw)}" style="width:260px"
+            <input type="text" id="cache_cron" value="${esc(b.raw)}" style="width:100%;max-width:260px"
               placeholder="0 4 * * *" oninput="onCronEdit()">
             <span class="muted" style="font-size:12px">5 段：分 时 日 月 周（0 和 7 都是周日）</span>
           </div>
@@ -1890,7 +1970,7 @@ function renderAdmin() {
                onkeydown="if(event.key==='Enter')addAdmin()">
         <button class="primary" onclick="addAdmin()">添加超管</button>
       </div>
-      <div class="tablewrap"><table>
+      <div class="tablewrap narrow"><table>
         <thead><tr><th>QQ 号</th><th></th></tr></thead>
         <tbody>${rows || `<tr><td colspan="2" class="empty">还没有配置超管</td></tr>`}</tbody>
       </table></div>
@@ -2777,7 +2857,7 @@ function renderProxy() {
         <span class="muted" style="margin-left:10px;font-size:12.5px">关掉=全部直连，模块开关不起作用</span></div></div>
       <div class="field"><label>代理地址</label>
         <div><input type="text" id="net_url" value="${esc(p.url || "")}"
-          placeholder="http://127.0.0.1:7890" style="width:340px">
+          placeholder="http://127.0.0.1:7890" style="width:100%;max-width:340px">
         <div class="desc">只支持 http:// 和 https://；要账号密码就写进地址：http://user:pass@host:port</div></div></div>
       <div class="field"><label>pixiv <span class="q" title="${esc(desc.pixiv || "P 站接口 + 图床 + 下载器")}">?</span></label>
         <div><label class="switch"><input type="checkbox" id="net_pixiv" ${on(mods.pixiv !== false)}><span></span></label>
@@ -2990,7 +3070,7 @@ function renderBooru() {
 
         <div class="field"><label>接口地址</label>
           <div><input type="text" id="br_url_${esc(sid)}" value="${esc(sc.base_url || prof.default_base_url || "")}"
-            style="width:340px;font-family:Consolas,monospace;font-size:13px" placeholder="https://..."></div></div>
+            style="width:100%;max-width:340px;font-family:Consolas,monospace;font-size:13px" placeholder="https://..."></div></div>
 
         <div class="field"><label>速率上限</label>
           <div><input type="number" id="br_rl_${esc(sid)}" min="0.1" max="10" step="0.1"
@@ -3000,20 +3080,20 @@ function renderBooru() {
         ${hasLogin ? `
         <div class="field"><label>用户名 (login)</label>
           <div><input type="text" id="br_login_${esc(sid)}" value="${esc(sc.login || "")}"
-            style="width:260px;font-family:Consolas,monospace;font-size:13px" placeholder="可选：Danbooru 用户名"></div></div>` : ""}
+            style="width:100%;max-width:260px;font-family:Consolas,monospace;font-size:13px" placeholder="可选：Danbooru 用户名"></div></div>` : ""}
 
         ${hasUid ? `
         <div class="field"><label>用户 ID (user_id)</label>
           <div><input type="text" id="br_uid_${esc(sid)}" value="${esc(sc.user_id || "")}"
             oninput="refreshBooruAuthWarn('${jsAttr(sid)}')"
-            style="width:260px;font-family:Consolas,monospace;font-size:13px" placeholder="${reqAuth ? "必填：账户 user_id" : "可选"}"></div></div>` : ""}
+            style="width:100%;max-width:260px;font-family:Consolas,monospace;font-size:13px" placeholder="${reqAuth ? "必填：账户 user_id" : "可选"}"></div></div>` : ""}
 
         ${hasKey ? `
         <div class="field"><label>API Key</label>
           <div>
             <input type="password" id="br_key_${esc(sid)}" value="" autocomplete="new-password"
               oninput="refreshBooruAuthWarn('${jsAttr(sid)}')"
-              style="width:260px;font-family:Consolas,monospace;font-size:13px"
+              style="width:100%;max-width:260px;font-family:Consolas,monospace;font-size:13px"
               placeholder="${sc.api_key_configured ? "留空保持现有 Key 不变" : (reqAuth ? "必填：粘贴 API Key" : "可选：粘贴 API Key")}">
             ${keyBadge}
             ${sc.api_key_configured ? `<label style="display:inline-flex;align-items:center;gap:4px;margin-left:10px;font-size:12px;color:#b91c1c;cursor:pointer">
@@ -3043,7 +3123,7 @@ function renderBooru() {
         <span class="muted" style="margin-left:10px;font-size:12.5px">开启 = 记为 R18(1)，防止擦边图误入全年龄群；关闭 = 记为安全(0)</span></div></div>
       <div class="field"><label>外站离线库目录</label>
         <div><input type="text" id="br_path_home" value="${esc(cfg.path_home || "")}"
-          style="width:360px;font-family:Consolas,monospace;font-size:13px" placeholder="留空默认 {pathHome}/_booru">
+          style="width:100%;max-width:360px;font-family:Consolas,monospace;font-size:13px" placeholder="留空默认 {pathHome}/_booru">
           <div class="desc">收藏的外站作品将按站点分子目录存放在此路径下，与 Pixiv 离线图库完全隔离</div></div></div>
       <div class="field"><label>空参随机最低分</label>
         <div><input type="number" id="br_random_score" min="0" step="1"
@@ -3536,7 +3616,7 @@ function renderSauce() {
       <div style="margin-bottom:12px">${keyState}</div>
       <div class="inline-form">
         <input id="sa_key" type="password" placeholder="粘贴 SauceNAO API Key"
-               style="min-width:320px;font-family:Consolas,monospace">
+               style="flex:1 1 320px;max-width:100%;min-width:0;font-family:Consolas,monospace">
         <button class="primary" onclick="saveSauceKey()">保存 Key</button>
         <button onclick="testSauce(this)">测一下</button>
         ${c.configured ? `<button onclick="clearSauceKey()">清除</button>` : ""}
@@ -3833,7 +3913,7 @@ function renderSetu() {
 
   const sel = (id, val, tip, options) =>
     `<div class="field"><label>${tip.lbl}<span class="q" title="${esc(tip.help)}">?</span></label>
-       <div><select id="${id}" style="min-width:260px">
+       <div><select id="${id}" style="width:100%;max-width:100%;min-width:0">
          ${options.map(o => `<option value="${esc(o.v)}" ${String(val) === o.v ? "selected" : ""}>${esc(o.t)}</option>`).join("")}
        </select>
        <div class="desc">${tip.desc}</div></div></div>`;
@@ -4051,12 +4131,12 @@ function renderLimits() {
       <div><label class="switch"><input type="checkbox" id="rule_rl_private" ${rlf.private_unlimited !== false ? "checked" : ""}><span></span></label></div>
     </div>
     <div class="field"><label>#图 冷却 / 日上限</label>
-      <div><input id="rule_setu_cd" type="number" min="0" style="max-width:110px" value="${Number(setu.cooldown_seconds || 0)}"> 秒
-      <input id="rule_setu_daily" type="number" min="0" style="max-width:110px;margin-left:10px" value="${Number(setu.daily_limit || 0)}"> 次/天</div>
+      <div class="numpair"><input id="rule_setu_cd" type="number" min="0" style="max-width:110px" value="${Number(setu.cooldown_seconds || 0)}"><span>秒</span>
+      <input id="rule_setu_daily" type="number" min="0" style="max-width:110px" value="${Number(setu.daily_limit || 0)}"><span>次/天</span></div>
     </div>
     <div class="field"><label>#搜图 冷却 / 日上限</label>
-      <div><input id="rule_sauce_cd" type="number" min="0" style="max-width:110px" value="${Number(sauce.cooldown_seconds || 0)}"> 秒
-      <input id="rule_sauce_daily" type="number" min="0" style="max-width:110px;margin-left:10px" value="${Number(sauce.daily_limit || 0)}"> 次/天</div>
+      <div class="numpair"><input id="rule_sauce_cd" type="number" min="0" style="max-width:110px" value="${Number(sauce.cooldown_seconds || 0)}"><span>秒</span>
+      <input id="rule_sauce_daily" type="number" min="0" style="max-width:110px" value="${Number(sauce.daily_limit || 0)}"><span>次/天</span></div>
     </div>
     <div class="field"><label>不限的群</label>
       <input id="rule_rl_groups" type="text" placeholder="逗号分隔，这些群无冷却无上限"
@@ -4648,7 +4728,7 @@ function renderStatus() {
     </div>
     <div class="panel">
       <h3>扫描与发送</h3>
-      <div class="stats" style="grid-template-columns:repeat(4,1fr)">
+      <div class="stats stats-4">
         <div class="stat"><div class="k">上次扫描</div><div class="v" style="font-size:16px">${fmtAgo(st.last_scan)}</div></div>
         <div class="stat"><div class="k">运行时长</div><div class="v" style="font-size:16px">${fmtSecs(st.uptime)}</div></div>
         <div class="stat"><div class="k">当前状态</div><div class="v" style="font-size:16px">${st.scanning ? "扫描中…" : "空闲"}</div></div>
@@ -5295,10 +5375,12 @@ function toggleSide() {
   const on = !s.classList.contains("open");
   s.classList.toggle("open", on);
   document.getElementById("scrim").classList.toggle("show", on);
+  document.body.classList.toggle("nav-open", on);
 }
 function closeSide() {
   document.getElementById("side").classList.remove("open");
   document.getElementById("scrim").classList.remove("show");
+  document.body.classList.remove("nav-open");
 }
 
 function openPage(page) {
@@ -5687,7 +5769,7 @@ function renderAccess() {
         · 若手机或同一局域网电脑打不开上方地址，通常是 Windows 防火墙拦住了入站端口，可以管理员身份在 PowerShell 运行：
       </div>
       <div style="margin-top:10px;display:flex;align-items:center;gap:8px;flex-wrap:wrap">
-        <code style="font-size:12px;padding:7px 10px;background:#f4f6f9;border-radius:6px;word-break:break-all;user-select:all;flex:1;min-width:240px">${esc(wa.firewall_cmd || "")}</code>
+        <code style="font-size:12px;padding:7px 10px;background:#f4f6f9;border-radius:6px;word-break:break-all;user-select:all;flex:1 1 240px;min-width:0;max-width:100%;overflow-x:auto">${esc(wa.firewall_cmd || "")}</code>
         <button class="sm" onclick="copyAccessText('${jsAttr(wa.firewall_cmd || "")}', '防火墙放行命令')">复制命令</button>
       </div>
     </div>`;

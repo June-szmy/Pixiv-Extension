@@ -903,6 +903,17 @@
   opacity: 0;
   pointer-events: none;
 }
+.ox-lb-top,
+.ox-lb-thumbs,
+.ox-lb-arrow {
+  transition: opacity .18s ease;
+}
+#ox-lightbox.ox-lb-hud-hidden .ox-lb-top,
+#ox-lightbox.ox-lb-hud-hidden .ox-lb-thumbs,
+#ox-lightbox.ox-lb-hud-hidden .ox-lb-arrow {
+  opacity: 0;
+  pointer-events: none;
+}
 
 .ox-lb-top {
   position: absolute;
@@ -936,6 +947,7 @@
   align-items: center;
   justify-content: center;
   cursor: grab;
+  touch-action: none;
 }
 .ox-lb-canvas.dragging { cursor: grabbing; }
 
@@ -1196,6 +1208,8 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
+  flex-wrap: wrap;
+  min-width: 0;
   gap: 10px;
   padding: 10px 12px;
   border: 1px solid var(--ox-line);
@@ -1639,4 +1653,228 @@
   gap: 10px;
   max-height: 90vh;
   overflow-y: auto;
+}
+
+/* ---------- 表单多列网格与横向滚表容器 ---------- */
+.ox-form-grid-3 {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 10px;
+}
+.ox-form-grid-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.ox-tablewrap {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  max-width: 100%;
+}
+
+/* ---------- 移动端竖屏与触屏适配 ---------- */
+@media (max-width: 640px) {
+  input:not([type="checkbox"]):not([type="radio"]),
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+
+  .ox-topbar {
+    padding: 10px;
+    gap: 8px;
+  }
+  .ox-navrow {
+    gap: 8px;
+    flex-wrap: wrap;
+    min-width: 0;
+  }
+  .ox-navrow > .ox-select {
+    flex: 1 1 calc(50% - 4px);
+    min-width: 0;
+    max-width: 100%;
+  }
+  .ox-tabs {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+    width: 100%;
+  }
+  .ox-tabs::-webkit-scrollbar {
+    display: none;
+  }
+  .ox-tabs .ox-tab {
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .ox-searchbox {
+    min-width: 0;
+    max-width: none;
+    width: 100%;
+    flex: 1 1 100%;
+  }
+  .ox-filterbar {
+    gap: 8px;
+    flex-wrap: wrap;
+    min-width: 0;
+  }
+  .ox-chips {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+    width: 100%;
+  }
+  .ox-chips::-webkit-scrollbar {
+    display: none;
+  }
+  .ox-chips > * {
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .ox-sort-row {
+    gap: 6px;
+    flex-wrap: wrap;
+    width: 100%;
+    min-width: 0;
+  }
+  .ox-sort-row .ox-select {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .ox-grid,
+  .ox-bl-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .ox-card-body {
+    padding: 8px 9px;
+  }
+
+  .ox-stage-card {
+    padding: 10px;
+  }
+  .ox-info-card {
+    padding: 12px;
+  }
+  .ox-hero-body {
+    padding: 12px;
+  }
+  .ox-hero-tags {
+    padding: 10px 12px;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+  .ox-hero-tags::-webkit-scrollbar {
+    display: none;
+  }
+  .ox-hero-tags > * {
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .ox-action-row {
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .ox-action-row .ox-btn {
+    min-height: 38px;
+  }
+
+  .ox-bl-modal {
+    max-height: calc(100dvh - 20px);
+    overflow-y: auto;
+  }
+  .ox-bl-modal-img {
+    max-height: 45vh;
+    min-height: 180px;
+  }
+  .ox-bl-modal-img img {
+    max-height: 45vh;
+  }
+  .ox-bl-modal-side {
+    max-height: none;
+    overflow-y: visible;
+  }
+
+  .ox-lb-top {
+    padding: calc(10px + env(safe-area-inset-top)) 12px 10px;
+    gap: 8px;
+    flex-wrap: nowrap;
+  }
+  #ox_lb_title {
+    min-width: 0;
+    max-width: 38vw !important;
+    flex: 0 1 auto;
+  }
+  #ox_lb_meta {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    flex: 0 1 auto;
+    font-size: 11.5px !important;
+  }
+  .ox-lb-btn {
+    flex-shrink: 0;
+    padding: 6px 10px;
+  }
+  .ox-lb-thumbs {
+    padding: 12px 12px calc(10px + env(safe-area-inset-bottom));
+  }
+  .ox-lb-arrow {
+    width: 36px;
+    height: 48px;
+    font-size: 20px;
+    background: rgba(15, 23, 42, .35);
+  }
+  .ox-lb-arrow.prev {
+    left: 8px;
+  }
+  .ox-lb-arrow.next {
+    right: 8px;
+  }
+}
+
+@media (max-width: 560px) {
+  .ox-form-grid-3,
+  .ox-form-grid-2 {
+    grid-template-columns: 1fr;
+  }
+  .ox-dl-prev-check {
+    margin-top: 0 !important;
+  }
+}
+
+@media (max-width: 480px) {
+  .ox-tools-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px), (hover: none) {
+  .ox-desktop-hint {
+    display: none !important;
+  }
+}
+
+@media (max-width: 640px), (pointer: coarse) {
+  .ox-btn,
+  .ox-tab,
+  .ox-chip,
+  .ox-pager button {
+    min-height: 38px;
+  }
+  .ox-btn:not(.sm),
+  .ox-tab {
+    min-height: 40px;
+  }
+  .ox-select-box {
+    width: 30px;
+    height: 30px;
+    font-size: 16px;
+  }
 }

@@ -147,18 +147,18 @@ _OFFLINE_HTML = """<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>PiExt · 本地Pixiv</title>
 <link rel="stylesheet" href="/static/fonts/emoji.css">
 <link rel="stylesheet" href="/static/offline.css">
 <style>
   * { box-sizing: border-box; }
-  html, body { margin: 0; min-height: 100%; background: #f5f6f8; color: #1b1f24;
+  html, body { margin: 0; min-height: 100%; background: #f5f6f8; color: #1b1f24; overflow-x: clip;
     font-family: -apple-system, "Segoe UI", "Microsoft YaHei", "PiExtEmoji", sans-serif; font-size: 14px; }
   #ox-standalone-login { position: fixed; inset: 0; display: flex; align-items: center;
     justify-content: center; background: linear-gradient(135deg, #eef3fb, #f7f8fa); z-index: 100; }
-  #ox-standalone-login .card { background: #fff; padding: 34px 32px; border-radius: 16px;
-    box-shadow: 0 10px 44px rgba(0,0,0,.09); width: 340px; }
+  #ox-standalone-login .card { background: #fff; padding: 28px 22px; border-radius: 16px;
+    box-shadow: 0 10px 44px rgba(0,0,0,.09); width: min(340px, calc(100vw - 32px)); }
   #ox-standalone-login h1 { font-size: 18px; margin: 0 0 6px; }
   #ox-standalone-login p { color: #6b7280; margin: 0 0 20px; font-size: 13px; }
   #ox-standalone-login input { width: 100%; padding: 10px 12px; border: 1px solid #e5e7eb;
@@ -166,7 +166,14 @@ _OFFLINE_HTML = """<!DOCTYPE html>
   #ox-standalone-login button { width: 100%; padding: 10px; border: 0; border-radius: 8px;
     background: #3b7ddd; color: #fff; font-size: 14px; font-weight: 600; cursor: pointer; }
   #ox-standalone-login .err { color: #d9534f; font-size: 13px; min-height: 18px; margin-bottom: 6px; }
-  #ox-standalone-app { display: none; max-width: 1480px; margin: 0 auto; padding: 14px clamp(12px, 2vw, 32px) 60px; }
+  #ox-standalone-app { display: none; max-width: 1480px; margin: 0 auto;
+    padding: calc(14px + env(safe-area-inset-top)) calc(clamp(12px, 2vw, 32px) + env(safe-area-inset-right)) calc(60px + env(safe-area-inset-bottom)) calc(clamp(12px, 2vw, 32px) + env(safe-area-inset-left)); }
+  @media (max-width: 640px) {
+    #ox-standalone-app {
+      padding: calc(10px + env(safe-area-inset-top)) calc(10px + env(safe-area-inset-right)) calc(48px + env(safe-area-inset-bottom)) calc(10px + env(safe-area-inset-left));
+    }
+    #ox-standalone-login input { font-size: 16px; }
+  }
 </style>
 </head>
 <body>

@@ -960,7 +960,7 @@
             / pid ${w.pid}
           </span>
         </div>
-        <div style="font-size:12px;color:#6b7280">点击图片进全屏缩放看图器</div>
+        <div class="ox-desktop-hint" style="font-size:12px;color:#6b7280">点击图片进全屏缩放看图器</div>
       </div>
 
       <div class="ox-detail-layout">
@@ -973,7 +973,7 @@
                 ${w.meta_source === "manual" ? `<span class="ox-badge manual">手工编辑</span>` : ""}
                 ${w.meta_source === "local" ? `<span class="ox-badge soft">本地抢救</span>` : ""}
               </div>
-              <div style="display:flex;align-items:center;gap:6px">
+              <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0">
                 ${imgs.length > 1 ? `
                 <button type="button" class="ox-btn sm" data-act="toggle-expand">
                   ${STATE.workExpanded ? "仅看首图" : `查看全部 ${imgs.length} 页`}
@@ -1127,7 +1127,7 @@
       <li style="margin-bottom:6px">
         <b>${esc(u.from)}</b>（${u.files} 文件 / 识别出 ${u.pids || 0} 个作品${u.known ? `，已知 ${u.known}` : ""}）—
         <span style="color:#6b7280">${esc(u.reason || "暂无对应 uid")}</span>
-        <span style="display:inline-flex;gap:6px;margin-left:8px;vertical-align:middle">
+        <span style="display:inline-flex;flex-wrap:wrap;min-width:0;gap:6px;margin-left:8px;vertical-align:middle">
           <input type="text" class="ox-ov-uid" data-folder="${esc(u.from)}" placeholder="手动 uid"
                  value="${esc(STATE.migOverrides[u.from] || "")}" style="width:96px;padding:2px 6px;font-size:12px;border:1px solid #d1d5db;border-radius:6px">
           <button type="button" class="ox-btn sm" data-act="mig-set-uid" data-folder="${esc(u.from)}">指定并重演</button>
@@ -1157,9 +1157,9 @@
           ${canRun ? `<button type="button" class="ox-btn sm primary" data-act="mig-run">确认执行迁移</button>` : ""}
           <button type="button" class="ox-btn sm" data-act="mig-close">收起</button>
         </div>
-        ${rows ? `<table class="tbl" style="width:100%;font-size:12.5px">
+        ${rows ? `<div class="ox-tablewrap"><table class="tbl" style="width:100%;font-size:12.5px">
           <thead><tr><th>原目录</th><th>目标 uid</th><th>动作</th><th>依据</th><th>规模</th><th>重名</th></tr></thead>
-          <tbody>${rows}</tbody></table>` : `<div style="font-size:12.5px;color:#6b7280">当前没有需要改名或合并的目录。</div>`}
+          <tbody>${rows}</tbody></table></div>` : `<div style="font-size:12.5px;color:#6b7280">当前没有需要改名或合并的目录。</div>`}
         ${unres ? `<div style="margin-top:10px;font-size:12.5px"><b>以下 ${p.unresolved.length} 个目录暂认不出（可手动指定 uid 或标为绝版保持原目录）：</b><ul style="margin:6px 0 0 18px;line-height:1.8">${unres}</ul></div>` : ""}
         ${kept ? `<div style="margin-top:10px;font-size:12.5px;color:#475569"><b>已确认保留原目录（${p.kept.length} 个绝版归档）：</b><ul style="margin:6px 0 0 18px;line-height:1.7">${kept}</ul></div>` : ""}
         ${amb ? `<div style="margin-top:10px;font-size:12.5px;color:#b85b00"><b>以下 ${p.ambiguous.length} 个目录有重名/多画师混合：</b><ul style="margin:6px 0 0 18px;line-height:1.7">${amb}</ul></div>` : ""}
@@ -1288,7 +1288,7 @@
           <label>标签（逗号或空格分隔）</label>
           <input type="text" id="ox_ew_tags" value="${esc((w.tags || []).join(", "))}">
         </div>
-        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px">
+        <div class="ox-form-grid-3">
           <div class="ox-form-row">
             <label>分级</label>
             <select id="ox_ew_xr">
@@ -1694,7 +1694,7 @@
         ${status === "deleted"
           ? `<div style="font-size:12.5px;color:#b45309;background:#fef3c7;border:1px solid #fde68a;border-radius:8px;padding:8px 10px;margin-bottom:12px">该画师已标为已注销，若原站已删号可能无法拉取。</div>`
           : ""}
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+        <div class="ox-form-grid-2">
           <div class="ox-form-row">
             <label>画师 ID</label>
             <input type="number" id="ox_dl_uid" value="${esc(uid || "")}" placeholder="画师 ID，如 12345678">
@@ -1713,7 +1713,7 @@
               <option value="small" ${curSize === "small" ? "selected" : ""}>540 宽</option>
             </select>
           </div>
-          <label style="display:flex;align-items:center;gap:7px;cursor:pointer;font-size:13px;margin-top:16px">
+          <label class="ox-dl-prev-check" style="display:flex;align-items:center;gap:7px;cursor:pointer;font-size:13px;margin-top:16px">
             <input type="checkbox" id="ox_dl_prev" ${curPrev ? "checked" : ""}>
             <span>预览图</span>
           </label>
@@ -2214,9 +2214,156 @@
     };
     window.addEventListener("mousemove", onMove);
     window.addEventListener("mouseup", onUp);
+
+    const touch = {
+      mode: "none",
+      startX: 0,
+      startY: 0,
+      lastX: 0,
+      lastY: 0,
+      origTx: 0,
+      origTy: 0,
+      moved: false,
+      startDist: 0,
+      startScale: 1,
+      lastTapTime: 0,
+      lastTapX: 0,
+      lastTapY: 0,
+      tapTimer: null,
+    };
+
+    canvas.addEventListener("touchstart", (ev) => {
+      if (!STATE.lb || ev.target.closest("button, .ox-lb-thumbs, .ox-lb-top")) return;
+      const lb = STATE.lb;
+      const base = lb.fitScale || 1;
+      const relScale = lb.scale / base;
+      if (ev.touches.length === 2) {
+        ev.preventDefault();
+        clearTimeout(touch.tapTimer);
+        touch.tapTimer = null;
+        touch.mode = "pinch";
+        touch.moved = true;
+        lb.dragging = true;
+        const dx = ev.touches[0].clientX - ev.touches[1].clientX;
+        const dy = ev.touches[0].clientY - ev.touches[1].clientY;
+        touch.startDist = Math.hypot(dx, dy) || 1;
+        touch.startScale = lb.scale;
+      } else if (ev.touches.length === 1) {
+        ev.preventDefault();
+        const t = ev.touches[0];
+        touch.startX = touch.lastX = t.clientX;
+        touch.startY = touch.lastY = t.clientY;
+        touch.origTx = lb.tx;
+        touch.origTy = lb.ty;
+        touch.moved = false;
+        touch.mode = relScale > 1.05 ? "pan" : "swipe";
+        lb.dragging = touch.mode === "pan";
+      }
+    }, { passive: false });
+
+    canvas.addEventListener("touchmove", (ev) => {
+      if (!STATE.lb || touch.mode === "none") return;
+      const lb = STATE.lb;
+      const base = lb.fitScale || 1;
+      if (touch.mode === "pinch" && ev.touches.length >= 2) {
+        ev.preventDefault();
+        const dx = ev.touches[0].clientX - ev.touches[1].clientX;
+        const dy = ev.touches[0].clientY - ev.touches[1].clientY;
+        const dist = Math.hypot(dx, dy) || 1;
+        const next = Math.max(base, Math.min(base * 5, touch.startScale * (dist / touch.startDist)));
+        lb.scale = next;
+        lb.fitMode = (next / base) <= 1.02;
+        if (lb.fitMode) {
+          lb.tx = 0;
+          lb.ty = 0;
+        }
+        applyTransform();
+      } else if (ev.touches.length === 1 && (touch.mode === "pan" || touch.mode === "swipe")) {
+        ev.preventDefault();
+        const t = ev.touches[0];
+        const dx = t.clientX - touch.startX;
+        const dy = t.clientY - touch.startY;
+        touch.lastX = t.clientX;
+        touch.lastY = t.clientY;
+        if (Math.hypot(dx, dy) > 8) touch.moved = true;
+        if (touch.mode === "pan") {
+          lb.tx = touch.origTx + dx;
+          lb.ty = touch.origTy + dy;
+          applyTransform();
+        }
+      }
+    }, { passive: false });
+
+    canvas.addEventListener("touchend", (ev) => {
+      if (!STATE.lb) return;
+      const lb = STATE.lb;
+      const base = lb.fitScale || 1;
+      if (ev.touches.length > 0) {
+        if (touch.mode === "pinch" && ev.touches.length === 1) {
+          touch.mode = "none";
+          lb.dragging = false;
+        }
+        return;
+      }
+      const prevMode = touch.mode;
+      touch.mode = "none";
+      lb.dragging = false;
+      if (prevMode === "swipe") {
+        const dx = touch.lastX - touch.startX;
+        const dy = touch.lastY - touch.startY;
+        const relScale = lb.scale / base;
+        if (relScale <= 1.05 && Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.3) {
+          if (lb.imgs.length > 1) showPage(lb.idx + (dx < 0 ? 1 : -1));
+          return;
+        }
+      }
+      if (!touch.moved && (prevMode === "pan" || prevMode === "swipe")) {
+        const now = Date.now();
+        const isDoubleTap = (now - touch.lastTapTime) < 280
+          && Math.hypot(touch.startX - touch.lastTapX, touch.startY - touch.lastTapY) < 36;
+        if (isDoubleTap) {
+          clearTimeout(touch.tapTimer);
+          touch.tapTimer = null;
+          touch.lastTapTime = 0;
+          const relScale = lb.scale / base;
+          if (relScale > 1.05) {
+            lb.fitMode = true;
+            lb.scale = base;
+            lb.tx = 0;
+            lb.ty = 0;
+          } else {
+            lb.fitMode = false;
+            lb.scale = base * 2.2;
+            lb.tx = 0;
+            lb.ty = 0;
+          }
+          applyTransform();
+        } else {
+          touch.lastTapTime = now;
+          touch.lastTapX = touch.startX;
+          touch.lastTapY = touch.startY;
+          clearTimeout(touch.tapTimer);
+          touch.tapTimer = setTimeout(() => {
+            touch.tapTimer = null;
+            if (!STATE.lb) return;
+            const hidden = el.classList.toggle("ox-lb-hud-hidden");
+            if (!hidden) wakeHud();
+          }, 260);
+        }
+      }
+    }, { passive: false });
+
+    canvas.addEventListener("touchcancel", () => {
+      touch.mode = "none";
+      if (STATE.lb) STATE.lb.dragging = false;
+      clearTimeout(touch.tapTimer);
+      touch.tapTimer = null;
+    });
+
     STATE.lb.cleanup = () => {
       window.removeEventListener("mousemove", onMove);
       window.removeEventListener("mouseup", onUp);
+      clearTimeout(touch.tapTimer);
       clearTimeout(STATE.lb && STATE.lb.idleTimer);
     };
 
