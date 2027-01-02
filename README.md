@@ -102,6 +102,39 @@ Copy-Item config.example.json config.json
 | `#订阅列表` / `#移除订阅 <ID>` | 查看或取消订阅 | 仅超管 |
 | `#帮助` | 查看当前可用指令清单（别名：`#菜单`） | 所有人 |
 
+## 项目结构
+
+```text
+.
+├── piext_web.py / piext_sender.py / pixiv_watch.py  # Web 管理台、独立推送器与监控核心
+├── piext_*.py / webui.html / 启动.ps1 / 终止.ps1     # 业务模块、单页前端与启动脚本
+├── piext_booru/                                     # 6 站 Booru 检索、词库与绝版补全
+├── static/                                          # 离线图库脚本、样式与字体资源
+├── scripts/                                         # 发布前自检、打包与 GitHub 发版脚本
+├── tests/                                           # 回归与单元测试
+├── config.example.json                              # 公开配置模板（复制为 config.json 使用）
+├── VERSION / CHANGELOG.md                           # 版本号与更新日志
+├── data/                                            # 可选：Booru 中文标签 CSV 目录
+└── tools/                                           # 可选：外部工具目录（如 FFmpeg）
+```
+
+## 自检与打包发布
+
+发布前可使用 `scripts/` 下的纯 Python 工具链完成门禁检查、打包与 GitHub Release 上传（完整变更记录见 [CHANGELOG.md](CHANGELOG.md)）：
+
+```powershell
+# 发布前完整自检（加 --fast 跳过单元测试）
+.\.venv\Scripts\python.exe scripts\check_release.py
+
+# 仅打包发布 ZIP 到 dist/Pixiv-Extension-v<VERSION>.zip（可加 --dry-run 预检）
+.\.venv\Scripts\python.exe scripts\pack_release.py
+
+# 一键打包、推送 Tag 并发布到 GitHub Releases（自动提取 CHANGELOG.md 对应版本说明）
+.\.venv\Scripts\python.exe scripts\release_github.py --pack --push-tag --from-changelog
+```
+
+`release_github.py` 会优先从 `~/.git-credentials` 中匹配 `github.com` 的凭据，若未配置则回退读取环境变量 `GITHUB_TOKEN`；可加 `--dry-run` 仅校验参数、凭据与代理而不执行写操作。
+
 ## 开源协议
 
 本项目基于 [MIT License](LICENSE) 开源。
